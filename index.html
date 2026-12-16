@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Visualizer | Interactive Learning</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ===== TEAM: PAHALANG NA AYOS ===== */
+        .team-section .team-grid {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            justify-content: safe center;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        .team-section .flip-card {
+            flex: 0 0 200px;
+            width: 200px;
+            height: 280px;
+        }
+
+        .team-section .flip-front img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* ===== VISUALIZATION + SOURCE CODE: MAGKATABI ===== */
+        .workspace:not(.is-hidden) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .workspace > .panel { min-width: 0; margin: 0; }
+        .workspace > .explain { grid-column: 1 / -1; }
+        .workspace #codeDisplay { max-height: 520px; overflow: auto; }
+
+        @media (max-width: 900px) {
+            .workspace:not(.is-hidden) { grid-template-columns: minmax(0, 1fr); }
+        }
+
+        /* ===== REFERENCES SA IBABA ===== */
+        .references-section {
+            width: min(1100px, 92%);
+            margin: 30px auto;
+            box-sizing: border-box;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+
+<div class="floaters" aria-hidden="true">
+    <span></span><span></span><span></span>
+    <span></span><span></span><span></span>
+</div>
+
+<!-- ===== LANDING (UNANG MAKIKITA) ===== -->
+<header class="hero" id="landing">
+    <div class="hero-tag">INTERACTIVE LEARNING PLATFORM</div>
+    <h1>DSA <span>Visualizer</span></h1>
+    <p>Explore, understand, and visualize Data Structures and Algorithms step by step.</p>
+
+    <div class="group-badge">GROUP 5</div>
+
+    <div class="hero-info">
+        <div class="info-card">
+            <small>SUBJECT</small>
+            <strong>Data Structures and Algorithms</strong>
+        </div>
+        <div class="info-card">
+            <small>COURSE / SECTION</small>
+            <strong>DIT 2</strong>
+        </div>
+        <div class="info-card">
+            <small>INSTRUCTOR</small>
+            <strong>Sir Rommel Duran Manuquil</strong>
+        </div>
+    </div>
+
+    <div class="hero-actions">
+        <button class="btn primary hero-btn" id="heroStartBtn">▶ Start</button>
+        <button class="btn hero-btn" id="heroTeamBtn">Meet the team ↓</button>
+    </div>
+</header>
+
+<!-- ===== NAVBAR (lalabas pagkatapos ng Start) ===== -->
+<nav class="navbar is-hidden">
+    <div class="nav-brand">DSA<span>LAB</span></div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+        ☰
+    </button>
+
+    <div class="nav-links" id="navLinks">
+        <a href="#landing">Home</a>
+        <a href="#visualizer">Visualizer</a>
+        <a href="#guide">Algorithms</a>
+        <a href="#team">Team</a>
+        <a href="#about">About</a>
+        <a href="#references">References</a>
+    </div>
+</nav>
+
+<!-- ===== MAIN (lalabas pagkatapos ng Start) ===== -->
+<main id="home" class="is-hidden">
+
+    <!-- INTRODUCTION -->
+    <section class="welcome panel">
+        <div>
+            <span class="eyebrow">WELCOME TO DSA LAB</span>
+            <h2>Learn Algorithms Through Animation!</h2>
+            <p>
+                Watch how algorithms work through interactive animations.
+                Select an algorithm, customize your data, and follow every step.
+            </p>
+        </div>
+
+        <div class="welcome-icon">🫧</div>
+    </section>
+
+    <!-- ALGORITHM SELECTOR (PAMIMILIAN) -->
+    <section class="panel selector-section" id="visualizer">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">CHOOSE YOUR ALGORITHM</span>
+                <h2>Algorithm Library</h2>
+            </div>
+            <span class="count-badge">9 Algorithms</span>
+        </div>
+
+        <p class="select-hint">👇 Pumili ng algorithm para lumabas ang visualizer.</p>
+
+        <div class="category-tabs">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="sorting">Sorting</button>
+            <button class="category-btn" data-category="searching">Searching</button>
+        </div>
+
+        <div class="algorithm-grid" id="algorithmGrid">
+
+            <button class="algorithm-card selected" data-algorithm="bubble">
+                <span class="algo-icon">🫧</span>
+                <strong>Bubble Sort</strong>
+                <small>Compare and swap</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="selection">
+                <span class="algo-icon">🎯</span>
+                <strong>Selection Sort</strong>
+                <small>Select minimum</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="insertion">
+                <span class="algo-icon">📌</span>
+                <strong>Insertion Sort</strong>
+                <small>Insert in position</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="quick">
+                <span class="algo-icon">⚡</span>
+                <strong>Quick Sort</strong>
+                <small>Pivot and partition</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="counting">
+                <span class="algo-icon">🔢</span>
+                <strong>Counting Sort</strong>
+                <small>Count frequencies</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="radix">
+                <span class="algo-icon">🔟</span>
+                <strong>Radix Sort</strong>
+                <small>Sort by digits</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="merge">
+                <span class="algo-icon">🧩</span>
+                <strong>Merge Sort</strong>
+                <small>Divide and merge</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="linear">
+                <span class="algo-icon">🔍</span>
+                <strong>Linear Search</strong>
+                <small>Check each element</small>
+            </button>
+
+            <button class="algorithm-card" data-algorithm="binary">
+                <span class="algo-icon">🎯</span>
+                <strong>Binary Search</strong>
+                <small>Divide search range</small>
+            </button>
+
+        </div>
+    </section>
+
+    <!-- SELECTED ALGORITHM (lalabas pagkapili ng algorithm) -->
+    <section class="panel algorithm-info is-hidden" id="currentAlgorithm" data-step="run">
+        <div>
+            <span class="eyebrow">CURRENT ALGORITHM</span>
+            <h2 id="algorithmTitle">Bubble Sort</h2>
+            <p id="algorithmDescription">
+                Bubble Sort repeatedly compares neighboring elements
+                and swaps them when they are in the wrong order.
+            </p>
+        </div>
+
+        <div class="complexity-pills">
+            <div class="complexity-pill">
+                <small>BEST CASE</small>
+                <strong id="bestComplexity">O(n)</strong>
+            </div>
+            <div class="complexity-pill">
+                <small>AVERAGE CASE</small>
+                <strong id="averageComplexity">O(n²)</strong>
+            </div>
+            <div class="complexity-pill">
+                <small>WORST CASE</small>
+                <strong id="worstComplexity">O(n²)</strong>
+            </div>
+            <div class="complexity-pill">
+                <small>SPACE</small>
+                <strong id="spaceComplexity">O(1)</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- INPUT CONTROLS (lalabas pagkapili ng algorithm) -->
+    <section class="panel controls is-hidden" data-step="run">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">CUSTOMIZE YOUR DATA</span>
+                <h2>Input & Controls</h2>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <label for="customInput">Custom Array (comma-separated)</label>
+
+            <div class="custom-input-row">
+                <input
+                    type="text"
+                    id="customInput"
+                    value="45, 12, 78, 23, 56, 9, 34, 67"
+                    placeholder="Example: 45, 12, 78, 23"
+                >
+                <button class="btn primary" id="applyBtn">Apply Input</button>
+                <button class="btn ghost" id="randomBtn">🎲 Random Array</button>
+            </div>
+
+            <small class="input-hint" id="inputHint">
+                Enter whole numbers separated by commas.
+            </small>
+        </div>
+
+        <div class="sliders">
+            <label>
+                Array Size: <output id="sizeOut">8</output>
+                <input type="range" id="size" min="5" max="25" value="8">
+            </label>
+
+            <label>
+                Animation Speed: <output id="speedOut">Medium</output>
+                <input type="range" id="speed" min="1" max="5" value="3">
+            </label>
+        </div>
+
+        <div class="buttons">
+            <button class="btn primary" id="startBtn">▶ Play</button>
+            <button class="btn" id="pauseBtn" disabled>Ⅱ Pause</button>
+            <button class="btn" id="resetBtn">↺ Reset</button>
+            <button class="btn ghost" id="backBtn">◀ Backward</button>
+            <button class="btn ghost" id="stepBtn">Step Forward ▶</button>
+        </div>
+    </section>
+
+    <!-- VISUALIZATION AND EXPLANATION (lalabas pagkapili ng algorithm) -->
+    <div class="workspace is-hidden" data-step="run">
+
+        <section class="panel stage">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">LIVE ANIMATION</span>
+                    <h2>Algorithm Visualization</h2>
+                </div>
+                <span class="live-indicator">
+                    <i></i> LIVE
+                </span>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <strong id="stepCount">0</strong>
+                    <span>Steps</span>
+                </div>
+
+                <div class="stat-box">
+                    <strong id="passes">0</strong>
+                    <span>Passes</span>
+                </div>
+
+                <div class="stat-box">
+                    <strong id="compares">0</strong>
+                    <span>Comparisons</span>
+                </div>
+
+                <div class="stat-box">
+                    <strong id="swaps">0</strong>
+                    <span>Swaps</span>
+                </div>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressBar"></div>
+            </div>
+
+            <div class="bars" id="bars"
+                 role="img" aria-label="Algorithm visualization">
+            </div>
+
+            <div class="array-display">
+                <span>Current Array:</span>
+                <strong id="arrayText">[45, 12, 78, 23, 56, 9, 34, 67]</strong>
+            </div>
+
+            <div class="status" id="status" aria-live="polite">
+                Press Play to begin visualization.
+            </div>
+
+            <div class="legend">
+                <span><i class="dot default"></i> Default</span>
+                <span><i class="dot compare"></i> Comparing</span>
+                <span><i class="dot swap"></i> Swapping / Active</span>
+                <span><i class="dot done"></i> Completed / Found</span>
+            </div>
+        </section>
+
+    <!-- SOURCE CODE (lalabas pagkapili ng algorithm) -->
+    <section class="panel code-section is-hidden" data-step="run">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PROGRAMMING LOGIC</span>
+                <h2>Source Code</h2>
+            </div>
+            <span class="language-badge">JAVASCRIPT</span>
+        </div>
+
+        <p class="code-description">
+            This is the actual algorithm implementation.
+            The current execution line will be highlighted.
+        </p>
+
+        <div class="code-window">
+            <div class="code-header">
+                <div class="window-dots">
+                    <i></i><i></i><i></i>
+                </div>
+                <span id="codeTitle">bubble-sort.js</span>
+                <button id="copyCodeBtn">Copy Code</button>
+            </div>
+
+            <pre id="codeDisplay"><code id="sourceCode"></code></pre>
+        </div>
+
+        <p class="code-note" id="codeNote">
+            Current execution line will appear highlighted during animation.
+        </p>
+    </section>
+
+        <section class="panel explain">
+            <span class="eyebrow">STEP-BY-STEP GUIDE</span>
+            <h2>Paliwanag ng Algorithm</h2>
+
+            <div class="loopvars">
+                <div>Pass (i)<strong id="vi">-</strong></div>
+                <div>Position (j)<strong id="vj">-</strong></div>
+                <div>Current Step<strong id="vstep">0</strong></div>
+            </div>
+
+            <div class="explanation-card">
+                <span>WHAT IS HAPPENING?</span>
+                <p id="explain">
+                    Pindutin ang Play upang makita ang bawat hakbang
+                    ng algorithm.
+                </p>
+            </div>
+
+            <h3>Execution History</h3>
+            <div class="log" id="log">
+                <p class="empty-log">Waiting for execution...</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- HOW IT WORKS (lalabas pagkapili ng algorithm) -->
+    <section class="grid is-hidden" id="guide" data-step="run">
+
+        <article class="panel">
+            <span class="eyebrow">LEARNING GUIDE</span>
+            <h2>How It Works</h2>
+            <ol id="howList">
+                <li>Compare two neighboring elements.</li>
+                <li>Swap if the left element is bigger.</li>
+                <li>Repeat until the array is sorted.</li>
+            </ol>
+        </article>
+
+        <article class="panel">
+            <span class="eyebrow">ALGORITHM ANALYSIS</span>
+            <h2>Complexity Table</h2>
+
+            <table class="complexity-table">
+                <tr><th>Case</th><th>Time Complexity</th></tr>
+                <tr><td>Best</td><td id="tableBest">O(n)</td></tr>
+                <tr><td>Average</td><td id="tableAverage">O(n²)</td></tr>
+                <tr><td>Worst</td><td id="tableWorst">O(n²)</td></tr>
+                <tr><td>Space</td><td id="tableSpace">O(1)</td></tr>
+            </table>
+        </article>
+
+    </section>
+
+    <!-- PROJECT ABOUT -->
+    <section class="panel about-section" id="about">
+        <span class="eyebrow">ABOUT THIS PROJECT</span>
+        <h2>Interactive Data Structures & Algorithms Visualizer</h2>
+
+        <p>
+            This educational project demonstrates how different
+            sorting and searching algorithms work through visual
+            animations and step-by-step explanations.
+        </p>
+
+        <div class="about-features">
+            <span>✓ 9 Algorithms</span>
+            <span>✓ Interactive Controls</span>
+            <span>✓ Real-time Metrics</span>
+            <span>✓ Source Code Display</span>
+            <span>✓ Step-by-Step Learning</span>
+        </div>
+    </section>
+
+</main>
+
+<!-- ===== MEET THE TEAM (flip cards) ===== -->
+<section class="team-section" id="team">
+    <span class="eyebrow">THE PEOPLE BEHIND IT</span>
+    <h2>Meet the Team</h2>
+
+    <div class="team-grid">
+
+        <!-- MEMBER 1 -->
+        <div class="flip-card" tabindex="0" role="button" aria-label="Flip card Member 1">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <span class="photo-fallback">👤</span>
+                    <img src="images/member1.jpg" alt="Member 1" onerror="this.style.display='none'">
+                    <span class="flip-hint">Click to flip ↻</span>
+                </div>
+                <div class="flip-back">
+                    <h3>Edrian Escolano</h3>
+                    <span class="role-badge">LEADER</span>
+                    <small>TOPIC</small>
+                    <strong>BUBBLE SORT</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMBER 2 -->
+        <div class="flip-card" tabindex="0" role="button" aria-label="Flip card Member 2">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <span class="photo-fallback">👤</span>
+                    <img src="images/member2.jpg" alt="Member 2" onerror="this.style.display='none'">
+                    <span class="flip-hint">Click to flip ↻</span>
+                </div>
+                <div class="flip-back">
+                    <h3>Haine Ariso</h3>
+                    <span class="role-badge">Member</span>
+                    <small>TOPIC</small>
+                    <strong>SELECTION SORT</strong>
+                    <strong>INSERTION SORT</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMBER 3 -->
+        <div class="flip-card" tabindex="0" role="button" aria-label="Flip card Member 3">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <span class="photo-fallback">👤</span>
+                    <img src="images/member3.jpg" alt="Member 3" onerror="this.style.display='none'">
+                    <span class="flip-hint">Click to flip ↻</span>
+                </div>
+                <div class="flip-back">
+                    <h3>Christlyn joy Ramos</h3>
+                    <span class="role-badge">Member</span>
+                    <small>TOPIC</small>
+                    <strong>QUICK SORT</strong>
+                    <strong>COUNTING SORT</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMBER 4 -->
+        <div class="flip-card" tabindex="0" role="button" aria-label="Flip card Member 4">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <span class="photo-fallback">👤</span>
+                    <img src="images/member4.jpg" alt="Member 4" onerror="this.style.display='none'">
+                    <span class="flip-hint">Click to flip ↻</span>
+                </div>
+                <div class="flip-back">
+                    <h3>Manuel Luiz</h3>
+                    <span class="role-badge">Member</span>
+                    <small>TOPIC</small>
+                    <strong>RADIX SORT</strong>
+                    <strong>MERGE SORT</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEMBER 5 -->
+        <div class="flip-card" tabindex="0" role="button" aria-label="Flip card Member 5">
+            <div class="flip-inner">
+                <div class="flip-front">
+                    <span class="photo-fallback">👤</span>
+                    <img src="images/member5.jpg" alt="Member 5" onerror="this.style.display='none'">
+                    <span class="flip-hint">Click to flip ↻</span>
+                </div>
+                <div class="flip-back">
+                    <h3>Bonemer Asi</h3>
+                    <span class="role-badge">Member</span>
+                    <small>TOPIC</small>
+                    <strong>LINEAR SEARCH</strong>
+                    <strong>BINARY SEARCH</strong>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ===== REFERENCES (sa ilalim ng team) ===== -->
+    <!-- REFERENCES -->
+    <section class="panel references-section" id="references">
+        <span class="eyebrow">SOURCES</span>
+        <h2>References</h2>
+        <ul>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_bubblesort.php" target="_blank" rel="noopener">W3Schools: DSA Bubble Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_selectionsort.php" target="_blank" rel="noopener">W3Schools: DSA Selection Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_insertionsort.php" target="_blank" rel="noopener">W3Schools: DSA Insertion Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_quicksort.php" target="_blank" rel="noopener">W3Schools: DSA Quick Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_countingsort.php" target="_blank" rel="noopener">W3Schools: DSA Counting Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_radixsort.php" target="_blank" rel="noopener">W3Schools: DSA Radix Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_mergesort.php" target="_blank" rel="noopener">W3Schools: DSA Merge Sort</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_linearsearch.php" target="_blank" rel="noopener">W3Schools: DSA Linear Search</a></li>
+            <li><a href="https://www.w3schools.com/dsa/dsa_algo_binarysearch.php" target="_blank" rel="noopener">W3Schools: DSA Binary Search</a></li>
+        </ul>
+    </section>
+
+<footer>
+    <p>DSA Visualizer © 2026 | Interactive Learning Platform</p>
+    <p>Learn • Visualize • Understand</p>
+</footer>
+
+<script src="script.js"></script>
+<script src="w3schools.js"></script>
+</body>
+</html>
